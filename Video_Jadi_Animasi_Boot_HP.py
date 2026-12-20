@@ -4,16 +4,39 @@ import subprocess
 import zipfile
 
 # =====================================
-# PENGATURAN
+# FUNGSI BANTU INPUT
 # =====================================
 
-LEBAR = 1052
-TINGGI = 2337
-FPS = 16
-KUALITAS_JPEG = 5
 
-VIDEO_1 = "animasi_awal.mp4"
-VIDEO_2 = "animasi_akhir.mp4"
+def input_teks(pesan, contoh):
+    nilai = input(f"{pesan} [contoh: {contoh}]: ").strip()
+    return nilai if nilai else contoh
+
+
+def input_angka(pesan, contoh):
+    while True:
+        nilai = input(f"{pesan} [contoh: {contoh}]: ").strip()
+        if not nilai:
+            return contoh
+        if nilai.isdigit() and int(nilai) > 0:
+            return int(nilai)
+        print("Masukkan angka bulat positif yang valid!")
+
+
+# =====================================
+# PENGATURAN INTERAKTIF
+# =====================================
+
+print("=== PENGATURAN BOOT ANIMATION ===")
+print("(Tekan Enter untuk memakai nilai contoh)\n")
+
+LEBAR = input_angka("Lebar resolusi HP (px)", 1052)
+TINGGI = input_angka("Tinggi resolusi HP (px)", 2337)
+FPS = input_angka("FPS", 16)
+KUALITAS_JPEG = input_angka("Kualitas JPEG (1-31, makin kecil makin bagus)", 5)
+
+VIDEO_1 = input_teks("Nama file video pertama (part0)", "animasi_awal.mp4")
+VIDEO_2 = input_teks("Nama file video kedua (part1)", "animasi_akhir.mp4")
 
 FOLDER_HASIL = "bootanimation_build"
 NAMA_ZIP = "bootanimation.zip"
@@ -27,7 +50,7 @@ if not shutil.which("ffmpeg"):
 
 for video in [VIDEO_1, VIDEO_2]:
     if not os.path.exists(video):
-        raise FileNotFoundError(video)
+        raise FileNotFoundError(f"File tidak ditemukan: {video}")
 
 if os.path.exists(FOLDER_HASIL):
     shutil.rmtree(FOLDER_HASIL)
@@ -40,7 +63,6 @@ os.makedirs(FOLDER_HASIL)
 
 
 def konversi_video(video, nama_bagian, nomor_awal):
-
     folder_bagian = os.path.join(FOLDER_HASIL, nama_bagian)
     os.makedirs(folder_bagian)
 
@@ -73,7 +95,6 @@ def konversi_video(video, nama_bagian, nomor_awal):
     ]
 
     print(f"\nMengonversi {video} ke {nama_bagian}...")
-
     subprocess.run(perintah, check=True)
 
     daftar_frame = [
@@ -90,7 +111,6 @@ def konversi_video(video, nama_bagian, nomor_awal):
 # =====================================
 
 jumlah_1 = konversi_video(VIDEO_1, "part0", 1)
-
 print(f"Video pertama: {jumlah_1} frame")
 
 # =====================================
@@ -98,9 +118,7 @@ print(f"Video pertama: {jumlah_1} frame")
 # =====================================
 
 nomor_awal_video_2 = jumlah_1 + 1
-
 jumlah_2 = konversi_video(VIDEO_2, "part1", nomor_awal_video_2)
-
 print(f"Video kedua: {jumlah_2} frame")
 
 total_frame = jumlah_1 + jumlah_2
@@ -110,7 +128,6 @@ total_frame = jumlah_1 + jumlah_2
 # =====================================
 
 isi_desc = f"{LEBAR} {TINGGI} {FPS}\np 1 0 part0\nc 0 0 part1\n"
-
 jalur_desc = os.path.join(FOLDER_HASIL, "desc.txt")
 
 with open(jalur_desc, "w", encoding="ascii") as berkas:
@@ -120,7 +137,7 @@ with open(jalur_desc, "w", encoding="ascii") as berkas:
 # MEMBUAT ZIP
 # =====================================
 
-print("\nMembuat bootanimation.zip...")
+print(f"\nMembuat {NAMA_ZIP}...")
 
 with zipfile.ZipFile(NAMA_ZIP, "w", compression=zipfile.ZIP_STORED) as berkas_zip:
     berkas_zip.write(jalur_desc, "desc.txt")
@@ -134,7 +151,6 @@ with zipfile.ZipFile(NAMA_ZIP, "w", compression=zipfile.ZIP_STORED) as berkas_zi
 
         for nama_berkas in daftar_berkas:
             jalur_berkas = os.path.join(folder_bagian, nama_berkas)
-
             berkas_zip.write(jalur_berkas, f"{nama_bagian}/{nama_berkas}")
 
 # =====================================
