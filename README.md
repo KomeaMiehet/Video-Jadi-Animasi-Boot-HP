@@ -12,7 +12,7 @@ Intip contoh tampilan animasi boot
   <summary><b>Klik buat liat pratinjau animasi bootnya</b></summary>
   <br>
   <a href="pratinjau/animasi_boot.webp" target="_blank">
-    <img src="gambar/lualine.webp" alt="animasi boot Komea's Coursea" width="100%">
+    <img src="pratinjau/animasi_boot.webp" alt="animasi boot Komea's Coursea" width="100%">
   </a>
 </details>
 
